@@ -1,188 +1,120 @@
-<!doctype html>
-<html lang="zh-Hant-TW">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>團體訂餐技術驗證</title>
-  <style>
-    body { font: 1rem/1.6 system-ui, sans-serif; color: #182d3a; background: #f6fbfc;
-      max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
-    h1 { font-size: 1.7rem; }
-    label { display: block; margin-top: .75rem; }
-    input, select, button { font: inherit; border: 1px solid #536974; border-radius: .4rem;
-      min-height: 2.5rem; padding: .3rem .55rem; color: inherit; background: white; }
-    input[name="endpoint"] { box-sizing: border-box; width: 100%; }
-    button { margin: .6rem .35rem 0 0; }
-    button[type="submit"] { background: #176065; color: white; }
-    button:disabled { opacity: .55; }
-    pre { background: white; padding: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-    li { margin-bottom: .35rem; }
-  </style>
-</head>
-<body>
-  <h1>團體訂餐技術驗證</h1>
-  <p>測試便當每份 90 元。操作僅使用測試姓名。</p>
-  <form>
-    <label for="endpoint">測試端點</label>
-    <input id="endpoint" name="endpoint" type="url" required>
-    <label for="name">測試姓名</label>
-    <select id="name"><option>測試甲</option><option>測試乙</option></select>
-    <label for="location">取餐地點</label>
-    <select id="location"><option>2樓</option><option>4樓</option></select>
-    <label for="quantity">份數（1–5）</label>
-    <input id="quantity" type="number" min="1" max="5" value="1" required>
-    <div>
-      <button type="submit" id="place">送出測試單</button>
-      <button type="button" id="refresh">查詢當日紀錄</button>
-      <button type="button" id="retry">重送待核對請求</button>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>團體訂餐</title><link rel="stylesheet" href="./ui.css"></head><body><svg class="totem-library" aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="totem-cutout"><rect width="120" height="96" rx="17"/></clipPath>
+  </defs>
+  <symbol id="totem-bento" viewBox="0 0 120 96">
+    <g clip-path="url(#totem-cutout)">
+      <path fill="#ffaf5e" d="M0 0h120v96H0z"/>
+      <circle cx="102" cy="15" r="22" fill="#ffe16f"/>
+      <path fill="#147985" d="M0 67q24-26 53-8t67-13v50H0z"/>
+      <path fill="#70ddd7" d="M0 82q24-21 51-7t69-13v34H0z"/>
+      <g transform="rotate(-9 57 47)" fill="#fff7e9" stroke="#153e45" stroke-width="3.5" stroke-linejoin="round">
+        <rect x="24" y="25" width="68" height="48" rx="10"/>
+        <path d="M61 25v48" fill="none"/>
+      </g>
+      <path d="M32 58c0-9 6-15 14-15 5 0 9 4 10 10l2 8-23 4z" fill="#ffe16f" stroke="#153e45" stroke-width="2.6"/>
+      <circle cx="73" cy="37" r="6" fill="#e66548"/>
+      <circle cx="76" cy="55" r="6" fill="#80d49b"/>
+    </g>
+  </symbol>
+  <symbol id="totem-drink" viewBox="0 0 120 96">
+    <g clip-path="url(#totem-cutout)">
+      <path fill="#76dcd7" d="M0 0h120v96H0z"/>
+      <circle cx="100" cy="19" r="17" fill="#ffe479"/>
+      <path fill="#2d9eaf" d="M0 48q26-14 54 8t66-9v49H0z"/>
+      <path fill="#146c78" d="M0 76q21-17 47-3t73-8v31H0z"/>
+      <path d="M62 34l7-18h15" fill="none" stroke="#153e45" stroke-width="4" stroke-linecap="round"/>
+      <path d="M37 35h44l-8 38H45z" fill="#fff7e9" stroke="#153e45" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M42 47q9-5 17 1t17-1l-5 23H47z" fill="#f9934e"/>
+      <path d="M35 34h48" stroke="#153e45" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="31" cy="21" r="4" fill="#fff7e9"/>
+      <circle cx="41" cy="15" r="3" fill="#fff7e9"/>
+    </g>
+  </symbol>
+  <symbol id="totem-noodles" viewBox="0 0 120 96">
+    <g clip-path="url(#totem-cutout)">
+      <path fill="#ffe16f" d="M0 0h120v96H0z"/>
+      <circle cx="96" cy="17" r="23" fill="#ffac68"/>
+      <path fill="#ea7452" d="M0 74q24-27 55-10t65-12v44H0z"/>
+      <path fill="#b74847" d="M0 87q26-18 56-5t64-13v27H0z"/>
+      <path d="M43 48l43-28m-39 32 45-28" stroke="#153e45" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M40 51q6-20 14-11t13 1l5-6" fill="none" stroke="#dc8135" stroke-width="4" stroke-linecap="round"/>
+      <path d="M25 52h66c-4 16-14 25-33 25s-29-9-33-25z" fill="#fff7e9" stroke="#153e45" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M41 64h34" stroke="#146c78" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="totem-mixed" viewBox="0 0 120 96">
+    <g clip-path="url(#totem-cutout)">
+      <path fill="#a9db83" d="M0 0h120v96H0z"/>
+      <circle cx="99" cy="15" r="20" fill="#ffcf66"/>
+      <path fill="#50ae8a" d="M0 65q18-20 48-8t72-16v55H0z"/>
+      <path fill="#147985" d="M0 83q24-19 52-7t68-12v32H0z"/>
+      <circle cx="58" cy="49" r="27" fill="#fff7e9" stroke="#153e45" stroke-width="3.5"/>
+      <path d="M58 29v40M38 49h20" stroke="#153e45" fill="none" stroke-width="2.7" stroke-linecap="round"/>
+      <circle cx="49" cy="39" r="5" fill="#eb7653"/>
+      <path fill="#53ae77" d="M43 59q9-8 11-2t-9 8z"/>
+      <path d="M65 39q14-3 13 8t-12 10" fill="none" stroke="#f8a744" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </symbol>
+</svg><header class="site-header">
+  <div class="site-header-inner">
+    <h1>團體訂餐</h1>
+    <a id="manager-link" hidden>主揪／管理者登入</a>
+  </div>
+</header>
+<main>
+  <p id="status" class="status" role="status"></p>
+  <section class="session" aria-labelledby="session-title">
+    <div class="section-heading">
+      <h2 id="session-title">今日場次</h2>
+      <button id="refresh" class="secondary" type="button">更新今日資料</button>
+    </div>
+    <label class="session-choice">選擇場次<select id="session"></select></label>
+    <div class="session-hero">
+      <div class="session-copy">
+        <div id="session-hero" hidden><span id="session-category"></span><strong id="session-store"></strong></div>
+        <p id="session-state"></p>
+      </div>
+      <svg id="category-totem" viewBox="0 0 120 96" aria-hidden="true" focusable="false" hidden><use id="category-art"></use></svg>
+    </div>
+  </section>
+  <form id="order" class="card">
+    <div class="section-heading"><h2>我的餐點</h2></div>
+    <div class="order-content">
+      <div class="menu-scroll" tabindex="0" role="region" aria-label="訂餐品項表">
+        <table class="menu-table"><thead><tr id="menu-headings"></tr></thead><tbody id="lines"></tbody></table>
+      </div>
+      <button id="add-line" class="secondary" type="button">新增餐點</button>
+      <div class="order-summary">
+        <div class="order-contact">
+          <div class="fields">
+            <label>訂購人姓名<input name="customerName" required maxlength="20" autocomplete="name"></label>
+            <label>取餐地點<select name="place" required></select></label>
+          </div>
+          <label class="check"><input type="checkbox" name="remember">記住姓名與取餐地點</label>
+        </div>
+        <div class="order-confirm">
+          <p class="estimate">預估金額 <strong id="estimate">0 元</strong></p>
+          <button id="submit-order" disabled>確認訂購</button>
+          <button id="retry-order" type="button" hidden>核對並重送原操作</button>
+        </div>
+      </div>
     </div>
   </form>
-  <p id="message" role="status">請先查詢當日紀錄。</p>
-  <h2>我的測試單</h2>
-  <ul id="mine"></ul>
-  <h2>當日公開測試紀錄</h2>
-  <pre id="today"></pre>
-  <script type="module">
-    import { callProbe, probeEndpoint } from './client.mjs';
-
-    const form = document.querySelector('form');
-    const endpoint = document.getElementById('endpoint');
-    const message = document.getElementById('message');
-    const today = document.getElementById('today');
-    const mine = document.getElementById('mine');
-    const browserStorage = 'lunch-probe-v1-browser';
-    const pendingStorage = 'lunch-probe-v1-pending';
-    const labels = {
-      ORDER_ACCEPTED: '測試單成立',
-      ORDER_CANCELLED: '測試單已取消',
-      ORDERING_CLOSED: '此場次尚未開放或已收單',
-      DUPLICATE_NAME: '此瀏覽器已有同名有效訂單，請先取消',
-      ORDER_NOT_AVAILABLE: '無法取消此測試單',
-      NOT_TODAY: '日期已變更，請查詢當日紀錄',
-      REQUEST_ID_CONFLICT: '本次請求識別碼已用於其他內容',
-      INVALID_REQUEST: '請檢查測試輸入',
-      PROBE_FULL: '已達測試資料上限',
-    };
-    let busy = false;
-
-    function browserKey() {
-      const previous = localStorage.getItem(browserStorage);
-      if (previous) return previous;
-      const key = crypto.randomUUID();
-      localStorage.setItem(browserStorage, key);
-      return key;
-    }
-
-    function pending() {
-      return JSON.parse(localStorage.getItem(pendingStorage) || 'null');
-    }
-
-    function updateButtons() {
-      const hasPending = Boolean(pending());
-      document.getElementById('place').disabled = busy || hasPending;
-      document.getElementById('refresh').disabled = busy;
-      document.getElementById('retry').disabled = busy || !hasPending;
-      for (const button of mine.querySelectorAll('button')) button.disabled = busy || hasPending;
-    }
-
-    async function run(task) {
-      if (busy) return;
-      busy = true;
-      try {
-        updateButtons();
-        await task();
-      } catch (error) {
-        message.textContent = error.message;
-      } finally {
-        busy = false;
-        try { updateButtons(); } catch (_) { /* 無法使用儲存空間時停止操作 */ }
-      }
-    }
-
-    async function refresh(url) {
-      today.textContent = '';
-      mine.replaceChildren();
-      const result = await callProbe(url);
-      if (result.status !== 'ok') return null;
-      today.textContent = JSON.stringify(result.orders, null, 2);
-      const owned = await callProbe(url, { action: 'mine', date: result.date, browserKey: browserKey() });
-      if (owned.status === 'ok') {
-        for (const order of owned.orders) {
-          const row = document.createElement('li');
-          row.textContent = `${order.name} · ${order.location} · ${order.quantity} 份 · ${order.amount} 元 `;
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.textContent = '取消';
-          button.addEventListener('click', () => run(async () => {
-            if (probeEndpoint(endpoint.value) !== url) throw new Error('端點已變更，請重新查詢');
-            if (pending() || !confirm('取消這筆測試單？')) return;
-            await send(url, { action: 'cancel', date: result.date, orderId: order.id });
-          }));
-          row.append(button);
-          mine.append(row);
-        }
-      }
-      return { ...result, mineStatus: owned.status };
-    }
-
-    async function resolve(record) {
-      const result = await callProbe(record.endpoint, record.body);
-      if (result.status === 'unknown') {
-        message.textContent = '結果待核對。請使用「重送待核對請求」，系統會沿用原請求識別碼。';
-        return;
-      }
-      localStorage.removeItem(pendingStorage);
-      message.textContent = labels[result.code] || '收到測試回應';
-      await refresh(record.endpoint);
-    }
-
-    async function send(url, body) {
-      const record = { endpoint: url,
-        body: { ...body, browserKey: browserKey(), requestId: crypto.randomUUID() } };
-      localStorage.setItem(pendingStorage, JSON.stringify(record));
-      await resolve(record);
-    }
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      run(async () => {
-        if (pending()) return;
-        const url = probeEndpoint(endpoint.value);
-        const result = await callProbe(url);
-        if (result.status !== 'ok') throw new Error('無法取得測試場次，請先查詢當日紀錄');
-        await send(url, { action: 'place', date: result.date,
-          name: document.getElementById('name').value,
-          location: document.getElementById('location').value,
-          quantity: document.getElementById('quantity').valueAsNumber });
-      });
-    });
-
-    document.getElementById('refresh').addEventListener('click', () => run(async () => {
-      const result = await refresh(probeEndpoint(endpoint.value));
-      message.textContent = !result ? '無法取得測試場次，請核對網址或瀏覽器回應。'
-        : result.mineStatus !== 'ok' ? '已取得公開紀錄，個人紀錄暫時無法讀取。'
-        : `${result.date} · ${result.open ? '開放中' : '未開放或已收單'}`;
-    }));
-    endpoint.addEventListener('input', () => {
-      today.textContent = '';
-      mine.replaceChildren();
-    });
-    document.getElementById('retry').addEventListener('click', () => run(async () => {
-      const record = pending();
-      if (record) {
-        endpoint.value = record.endpoint;
-        await resolve(record);
-      }
-    }));
-
-    try {
-      const record = pending();
-      if (record) endpoint.value = record.endpoint;
-      updateButtons();
-    } catch (_) {
-      message.textContent = '無法讀取瀏覽器儲存空間，請改用允許本機儲存的測試瀏覽器。';
-      for (const button of form.querySelectorAll('button')) button.disabled = true;
-    }
-  </script>
+  <div class="order-lists">
+    <section class="card">
+      <div class="section-heading"><h2>我的訂單</h2></div>
+      <div class="list-content" id="mine"></div>
+    </section>
+    <section class="card">
+      <div class="section-heading"><h2>今日訂購紀錄</h2></div>
+      <div class="list-content">
+        <label>取餐地點<select id="filter"></select></label>
+        <div id="public-orders"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./app.mjs"></script>
 </body>
 </html>
