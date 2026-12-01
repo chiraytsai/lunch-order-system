@@ -1,4 +1,14 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>團體訂餐</title><link rel="stylesheet" href="./ui.css"></head><body><svg class="totem-library" aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>團體訂餐</title>
+  <link rel="stylesheet" href="./ui.css?v=20261201b">
+</head>
+<body>
+<svg class="totem-library" aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="totem-cutout"><rect width="120" height="96" rx="17"/></clipPath>
   </defs>
@@ -59,49 +69,65 @@
 </svg><header class="site-header">
   <div class="site-header-inner">
     <h1>團體訂餐</h1>
-    <a id="manager-link" hidden>主揪／管理者登入</a>
+    <div class="site-actions">
+      <button id="refresh" class="secondary" type="button">更新今日資料</button>
+      <a id="manager-link" hidden>主揪／管理者登入</a>
+    </div>
   </div>
 </header>
 <main>
   <p id="status" class="status" role="status"></p>
-  <section class="session" aria-labelledby="session-title">
-    <div class="section-heading">
-      <h2 id="session-title">今日場次</h2>
-      <button id="refresh" class="secondary" type="button">更新今日資料</button>
-    </div>
-    <label class="session-choice">選擇場次<select id="session"></select></label>
+  <section class="session" aria-label="今日場次">
+    <label class="session-choice" hidden>選擇場次<select id="session"></select></label>
     <div class="session-hero">
       <div class="session-copy">
-        <div id="session-hero" hidden><span id="session-category"></span><strong id="session-store"></strong></div>
-        <p id="session-state"></p>
+        <p id="session-date"></p>
+        <h2 id="session-store">讀取今日場次…</h2>
+        <div class="session-meta">
+          <p id="session-state"></p>
+          <p id="session-hours"></p>
+        </div>
+        <p id="session-contact" hidden></p>
       </div>
-      <svg id="category-totem" viewBox="0 0 120 96" aria-hidden="true" focusable="false" hidden><use id="category-art"></use></svg>
+      <svg id="category-totem" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><use id="category-art" href="#totem-bento"></use></svg>
     </div>
   </section>
-  <form id="order" class="card">
-    <div class="section-heading"><h2>我的餐點</h2></div>
-    <div class="order-content">
-      <div class="menu-scroll" tabindex="0" role="region" aria-label="訂餐品項表">
-        <table class="menu-table"><thead><tr id="menu-headings"></tr></thead><tbody id="lines"></tbody></table>
+  <form id="order" class="ordering-grid">
+    <section class="card catalog-card" aria-labelledby="catalog-title">
+      <div class="section-heading"><h2 id="catalog-title">今日菜單</h2></div>
+      <div id="catalog-heading" class="catalog-row catalog-head" hidden>
+        <span>品項</span><span>單價</span><span>數量</span>
       </div>
-      <button id="add-line" class="secondary" type="button">新增餐點</button>
-      <div class="order-summary">
-        <div class="order-contact">
-          <div class="fields">
-            <label>訂購人姓名<input name="customerName" required maxlength="20" autocomplete="name"></label>
-            <label>取餐地點<select name="place" required></select></label>
-          </div>
+      <ul id="catalog-items" class="catalog-items" aria-label="今日供應品項"></ul>
+      <p id="empty-menu" class="empty-message">讀取菜單中…</p>
+    </section>
+    <section class="card checkout-card" aria-labelledby="checkout-title">
+      <div class="section-heading"><h2 id="checkout-title">我的訂餐</h2><span id="order-count">0 份</span></div>
+      <div class="order-content">
+        <div id="order-contact" class="order-contact" hidden>
+          <label>訂購人姓名<input name="customerName" required maxlength="20" autocomplete="name"></label>
+          <label>取餐地點<select name="place" required></select></label>
           <label class="check"><input type="checkbox" name="remember">記住姓名與取餐地點</label>
         </div>
         <div class="order-confirm">
-          <p class="estimate">預估金額 <strong id="estimate">0 元</strong></p>
+          <a id="edit-lines" href="#details-title" hidden>調整餐點與客製選項</a>
+          <p class="estimate">預估金額 <strong id="estimate">NT$ 0</strong></p>
           <button id="submit-order" disabled>確認訂購</button>
           <button id="retry-order" type="button" hidden>核對並重送原操作</button>
         </div>
       </div>
-    </div>
+    </section>
+    <section id="selected-lines" class="card selected-lines" aria-labelledby="details-title" hidden>
+      <div class="section-heading"><h2 id="details-title" tabindex="-1">餐點與客製選項</h2></div>
+      <div class="order-content">
+        <div class="menu-scroll" tabindex="0" role="region" aria-label="訂餐品項表">
+          <table class="menu-table"><thead><tr id="menu-headings"></tr></thead><tbody id="lines"></tbody></table>
+        </div>
+        <button id="add-line" class="secondary" type="button">新增一筆餐點</button>
+      </div>
+    </section>
   </form>
-  <div class="order-lists">
+  <div id="order-lists" class="order-lists" hidden>
     <section class="card">
       <div class="section-heading"><h2>我的訂單</h2></div>
       <div class="list-content" id="mine"></div>
@@ -115,6 +141,6 @@
     </section>
   </div>
 </main>
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=20261201b"></script>
 </body>
 </html>
